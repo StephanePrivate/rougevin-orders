@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rouge Vin | Order desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script>
+/* ============================================================
+   CONFIGURATION - remplacer PUBLISHABLE_KEY par la cle complete
+   ============================================================ */
+const RV_CONFIG = {
+  SUPABASE_URL : "https://rlmhrkkobojjsvmxsmcg.supabase.co",
+  PUBLISHABLE_KEY : "sb_publishable_a_FDnXwy7zGO2Lr9renhxw_QYdeAPXt"
+};
+</script>
+
+<style>
+:root{
+  --ink:#171213; --crimson:#A8003C; --crimson-dark:#7C002C;
+  --blush:#FBEFF2; --paper:#fff; --line:#E7D9DD; --muted:#7C6A6F;
+  --paid:#1F6B4A; --radius:2px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Jost',system-ui,sans-serif;font-weight:300;color:var(--ink);background:var(--blush);line-height:1.5}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+
+/* ---------- login ---------- */
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{background:var(--paper);border:1px solid var(--line);padding:32px;width:100%;max-width:380px}
+.mark{font-family:'Playfair Display',serif;font-size:14px;letter-spacing:.22em;color:var(--crimson);
+  border:1px solid var(--crimson);padding:5px 9px;display:inline-block;line-height:1}
+h1{font-family:'Playfair Display',serif;font-weight:400;font-size:27px;margin:16px 0 3px}
+.sub{font-size:13px;color:var(--muted);margin-bottom:22px}
+label{display:block;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+input[type=text],input[type=email],input[type=password],input[type=number],select{
+  width:100%;font-family:inherit;font-size:15px;font-weight:400;color:var(--ink);
+  padding:10px 11px;border:1px solid var(--line);background:#fff;border-radius:var(--radius)}
+input:focus,select:focus{outline:2px solid var(--crimson);outline-offset:1px}
+.field{margin-bottom:14px}
+button.cta{font-family:inherit;font-size:13px;letter-spacing:.12em;text-transform:uppercase;
+  background:var(--crimson);color:#fff;border:0;padding:12px 18px;cursor:pointer;border-radius:var(--radius)}
+button.cta:hover{background:var(--crimson-dark)}
+button.cta:disabled{opacity:.5;cursor:not-allowed}
+.msg{font-size:13px;color:var(--crimson);margin-top:12px;min-height:18px}
+
+/* ---------- app chrome ---------- */
+#app{display:none}
+topbar,.topbar{display:block;background:var(--ink);color:#fff}
+.topbar .wrap{display:flex;align-items:center;gap:14px;padding-top:12px;padding-bottom:12px}
+.topbar h1{font-size:17px;margin:0;color:#fff}
+.spacer{flex:1}
+.who{font-size:12.5px;opacity:.7}
+button.ghost{font-family:inherit;font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+  background:none;border:1px solid rgba(255,255,255,.35);color:#fff;padding:7px 12px;cursor:pointer;border-radius:var(--radius)}
+button.ghost:hover{border-color:#fff}
+
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+@media(max-width:620px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--paper);border:1px solid var(--line);padding:13px 14px}
+.stat small{display:block;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.stat strong{font-family:'Playfair Display',serif;font-weight:400;font-size:23px}
+.stat.due strong{color:var(--crimson)}
+.stat.paid strong{color:var(--paid)}
+
+/* ---------- toolbar ---------- */
+.tools{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tools input[type=text]{flex:1;min-width:180px}
+.tabs{display:flex;border:1px solid var(--line);background:var(--paper)}
+.tabs button{font-family:inherit;font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+  background:none;border:0;padding:10px 13px;cursor:pointer;color:var(--muted);border-right:1px solid var(--line)}
+.tabs button:last-child{border-right:0}
+.tabs button[aria-pressed=true]{background:var(--crimson);color:#fff}
+
+/* ---------- orders ---------- */
+.order{background:var(--paper);border:1px solid var(--line);margin-bottom:12px;position:relative;overflow:hidden}
+.order.is-paid{border-color:#CFE0D6}
+.ohead{display:flex;gap:14px;align-items:flex-start;padding:15px 16px;cursor:pointer}
+.ono{font-family:'Playfair Display',serif;font-size:17px;letter-spacing:.02em;white-space:nowrap}
+.ocust{flex:1;min-width:0}
+.ocust b{font-weight:500;font-size:15px;display:block}
+.ocust span{font-size:12.5px;color:var(--muted)}
+.oamt{text-align:right;white-space:nowrap}
+.oamt strong{font-family:'Playfair Display',serif;font-weight:400;font-size:18px;display:block}
+.oamt small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.stamp{
+  position:absolute;top:14px;right:14px;transform:rotate(-9deg);
+  border:2px solid var(--paid);color:var(--paid);border-radius:3px;
+  font-family:'Playfair Display',serif;font-size:15px;letter-spacing:.24em;
+  padding:3px 11px 3px 15px;opacity:.85;pointer-events:none;
+}
+.stamp small{display:block;font-family:'Jost',sans-serif;font-size:8.5px;letter-spacing:.14em;text-align:center;margin-top:1px}
+.order.is-paid .oamt{opacity:0}
+.obody{display:none;border-top:1px solid var(--line);padding:15px 16px;background:#FDFBFC}
+.order.open .obody{display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:620px){.grid2{grid-template-columns:1fr}}
+h3{font-family:'Playfair Display',serif;font-weight:400;font-size:14px;margin-bottom:7px}
+.kv{font-size:13.5px;line-height:1.75}
+.kv a{color:var(--crimson)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{background:var(--crimson);color:#fff;font-weight:400;font-size:10.5px;letter-spacing:.12em;
+  text-transform:uppercase;text-align:left;padding:7px 8px}
+th.r,td.r{text-align:right}
+td{padding:7px 8px;border-bottom:1px solid var(--line)}
+tfoot td{border-bottom:0;font-size:14px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:16px;
+  border-top:1px solid var(--line);padding-top:14px}
+.actions select,.actions input[type=number]{width:auto;min-width:120px}
+.note{font-size:12.5px;color:var(--muted);margin-top:9px}
+.empty{background:var(--paper);border:1px dashed var(--line);padding:40px 20px;text-align:center;color:var(--muted);font-size:14px}
+.foot{text-align:center;font-size:12px;color:var(--muted);padding:26px 0}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<section id="login">
+  <div class="login-card">
+    <span class="mark">RV</span>
+    <h1>Order desk</h1>
+    <p class="sub">Staff access only.</p>
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" spellcheck="false">
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password">
+    </div>
+    <button class="cta" id="signIn" style="width:100%">Sign in</button>
+    <p class="msg" id="loginMsg"></p>
+  </div>
+</section>
+
+<!-- ================= APP ================= -->
+<section id="app">
+  <div class="topbar">
+    <div class="wrap">
+      <span class="mark" style="border-color:#fff;color:#fff">RV</span>
+      <h1>Order desk</h1>
+      <span class="spacer"></span>
+      <span class="who" id="whoami"></span>
+      <button class="ghost" id="signOut">Sign out</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><small>Orders</small><strong id="sCount">0</strong></div>
+      <div class="stat"><small>Bottles</small><strong id="sBottles">0</strong></div>
+      <div class="stat due"><small>Awaiting payment</small><strong id="sDue">&pound;0</strong></div>
+      <div class="stat paid"><small>Paid</small><strong id="sPaid">&pound;0</strong></div>
+    </div>
+
+    <div class="tools">
+      <div class="tabs">
+        <button data-filter="pending" aria-pressed="true">To pay</button>
+        <button data-filter="paid" aria-pressed="false">Paid</button>
+        <button data-filter="all" aria-pressed="false">All</button>
+      </div>
+      <input type="text" id="search" placeholder="Search name, email or order number">
+      <button class="cta" id="refresh">Refresh</button>
+      <button class="cta" id="csv" style="background:var(--ink)">Export CSV</button>
+    </div>
+
+    <div id="list"></div>
+    <p class="foot">Rougevin Limited &middot; order desk</p>
+  </div>
+</section>
+
+<script>
+(function(){
+"use strict";
+
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const money = n => "\u00a3" + Number(n||0).toFixed(2);
+const esc = s => String(s==null?"":s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const SB = RV_CONFIG.SUPABASE_URL;
+const KEY = RV_CONFIG.PUBLISHABLE_KEY;
+const STORE = "rv_admin_session";
+
+let session = null;
+let orders  = [];
+let filter  = "pending";
+
+/* =====================  AUTH  ===================== */
+function saveSession(s){ session = s; localStorage.setItem(STORE, JSON.stringify(s)); }
+function clearSession(){ session = null; localStorage.removeItem(STORE); }
+
+async function signIn(email, password){
+  const r = await fetch(SB + "/auth/v1/token?grant_type=password", {
+    method:"POST",
+    headers:{apikey:KEY, "Content-Type":"application/json"},
+    body: JSON.stringify({email, password})
+  });
+  const d = await r.json();
+  if(!r.ok) throw new Error(d.error_description || d.msg || "Sign in failed");
+  saveSession(d);
+  return d;
+}
+
+async function refreshSession(){
+  if(!session || !session.refresh_token) return false;
+  const r = await fetch(SB + "/auth/v1/token?grant_type=refresh_token", {
+    method:"POST",
+    headers:{apikey:KEY, "Content-Type":"application/json"},
+    body: JSON.stringify({refresh_token: session.refresh_token})
+  });
+  if(!r.ok){ clearSession(); return false; }
+  saveSession(await r.json());
+  return true;
+}
+
+async function api(path, opts){
+  opts = opts || {};
+  const call = () => fetch(SB + "/rest/v1" + path, Object.assign({}, opts, {
+    headers: Object.assign({
+      apikey: KEY,
+      Authorization: "Bearer " + session.access_token,
+      "Content-Type": "application/json"
+    }, opts.headers || {})
+  }));
+  let r = await call();
+  if(r.status === 401 && await refreshSession()) r = await call();
+  if(!r.ok) throw new Error(await r.text());
+  return r.status === 204 ? null : r.json();
+}
+
+/* =====================  DONNEES  ===================== */
+async function loadOrders(){
+  orders = await api("/orders?select=*,customers(*),order_items(*)&order=created_at.desc&limit=500");
+  render();
+}
+
+function visible(){
+  const q = $("#search").value.trim().toLowerCase();
+  return orders.filter(o => {
+    if(filter === "pending" && o.status !== "pending") return false;
+    if(filter === "paid"    && o.status !== "paid")    return false;
+    if(!q) return true;
+    const c = o.customers || {};
+    return (o.order_no + " " + (c.full_name||"") + " " + (c.email||"") + " " + (c.phone||""))
+           .toLowerCase().includes(q);
+  });
+}
+
+const bottlesOf = o => (o.order_items||[]).reduce((s,i) => s + (i.unit_type === "case" ? i.qty*6 : i.qty), 0);
+
+function render(){
+  const rows = visible();
+
+  const all = orders;
+  $("#sCount").textContent   = all.length;
+  $("#sBottles").textContent = all.reduce((s,o) => s + bottlesOf(o), 0);
+  $("#sDue").textContent  = money(all.filter(o => o.status === "pending").reduce((s,o) => s + Number(o.total), 0));
+  $("#sPaid").textContent = money(all.filter(o => o.status === "paid").reduce((s,o) => s + Number(o.total), 0));
+
+  if(!rows.length){
+    $("#list").innerHTML = '<div class="empty">No orders here yet. New orders from the stand appear as soon as you refresh.</div>';
+    return;
+  }
+
+  $("#list").innerHTML = rows.map(o => {
+    const c = o.customers || {};
+    const paid = o.status === "paid";
+    const addr = [c.address_line1, c.address_line2, c.city, c.postcode].filter(Boolean).join(", ");
+    const items = (o.order_items||[]).map(i => `<tr>
+        <td>${esc(i.wine_name)}<br><span style="color:var(--muted);font-size:12px">${i.unit_type === "case" ? "Case of 6" : "Single bottle"}</span></td>
+        <td class="r">${i.qty}</td>
+        <td class="r">${money(i.unit_price)}</td>
+        <td class="r">${money(i.line_total)}</td></tr>`).join("");
+
+    return `<article class="order ${paid ? "is-paid" : ""}" data-id="${o.id}">
+      ${paid ? `<div class="stamp">PAID<small>${new Date(o.paid_at).toLocaleDateString("en-GB")}</small></div>` : ""}
+      <div class="ohead">
+        <span class="ono">${esc(o.order_no)}</span>
+        <span class="ocust"><b>${esc(c.full_name)}</b>
+          <span>${esc(c.email)} &middot; ${esc(c.phone||"no phone")}</span></span>
+        <span class="oamt"><strong>${money(o.total)}</strong><small>${bottlesOf(o)} bottles</small></span>
+      </div>
+      <div class="obody">
+        <div class="grid2">
+          <div>
+            <h3>Customer</h3>
+            <p class="kv">
+              <b>${esc(c.full_name)}</b><br>
+              <a href="mailto:${esc(c.email)}">${esc(c.email)}</a><br>
+              <a href="tel:${esc(c.phone||"")}">${esc(c.phone||"")}</a><br>
+              ${addr ? esc(addr) : "<em>Collecting at the event</em>"}<br>
+              <span style="color:var(--muted)">Marketing: ${c.marketing_consent ? "yes" : "no"}</span><br>
+              <span style="color:var(--muted)">Taken ${new Date(o.created_at).toLocaleString("en-GB")}</span>
+            </p>
+          </div>
+          <div>
+            <h3>Order</h3>
+            <table>
+              <thead><tr><th>Wine</th><th class="r">Qty</th><th class="r">Unit</th><th class="r">Total</th></tr></thead>
+              <tbody>${items}</tbody>
+              <tfoot>
+                <tr><td colspan="3" class="r">Subtotal</td><td class="r">${money(o.subtotal)}</td></tr>
+                <tr><td colspan="3" class="r">Delivery</td><td class="r">${money(o.shipping)}</td></tr>
+                <tr><td colspan="3" class="r"><b>Total</b></td><td class="r"><b>${money(o.total)}</b></td></tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="actions">
+          ${paid ? `
+            <span style="font-size:13.5px;color:var(--paid)">Paid by ${esc(o.payment_method||"unrecorded")} on ${new Date(o.paid_at).toLocaleString("en-GB")}.</span>
+            <button class="ghost" style="border-color:var(--line);color:var(--ink)" data-act="unpay">Undo payment</button>
+          ` : `
+            <label style="margin:0;align-self:center">Delivery
+              <input type="number" step="0.01" min="0" value="${Number(o.shipping).toFixed(2)}" data-act="ship" style="width:100px;margin-left:6px">
+            </label>
+            <select data-act="method">
+              <option value="card">Card</option>
+              <option value="cash">Cash</option>
+              <option value="bank transfer">Bank transfer</option>
+            </select>
+            <button class="cta" data-act="pay">Mark as paid</button>
+          `}
+        </div>
+        <p class="note">The formal invoice is issued separately. Marking as paid only settles the order on this desk.</p>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+/* =====================  ACTIONS  ===================== */
+$("#list").addEventListener("click", async e => {
+  const head = e.target.closest(".ohead");
+  if(head){ head.parentElement.classList.toggle("open"); return; }
+
+  const btn = e.target.closest("button[data-act]");
+  if(!btn) return;
+  const card = btn.closest(".order");
+  const id = card.dataset.id;
+  const order = orders.find(o => o.id === id);
+
+  if(btn.dataset.act === "pay"){
+    btn.disabled = true; btn.textContent = "Saving\u2026";
+    try{
+      const ship = Number(card.querySelector('[data-act="ship"]').value) || 0;
+      const method = card.querySelector('[data-act="method"]').value;
+      if(Number(ship) !== Number(order.shipping)){
+        await api("/orders?id=eq." + id, {
+          method:"PATCH",
+          headers:{Prefer:"return=minimal"},
+          body: JSON.stringify({shipping: ship, total: Math.round((Number(order.subtotal) + ship)*100)/100})
+        });
+      }
+      await api("/rpc/mark_order_paid", {
+        method:"POST",
+        body: JSON.stringify({p_order_id: id, p_method: method})
+      });
+      await loadOrders();
+    }catch(err){
+      alert("Could not save this payment. " + err.message);
+      btn.disabled = false; btn.textContent = "Mark as paid";
+    }
+  }
+
+  if(btn.dataset.act === "unpay"){
+    if(!confirm("Set this order back to awaiting payment?")) return;
+    try{
+      await api("/orders?id=eq." + id, {
+        method:"PATCH",
+        headers:{Prefer:"return=minimal"},
+        body: JSON.stringify({status:"pending", paid_at:null, payment_method:null})
+      });
+      await loadOrders();
+    }catch(err){ alert("Could not update this order. " + err.message); }
+  }
+});
+
+$$(".tabs button").forEach(b => b.addEventListener("click", () => {
+  filter = b.dataset.filter;
+  $$(".tabs button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+}));
+$("#search").addEventListener("input", render);
+$("#refresh").addEventListener("click", loadOrders);
+
+/* =====================  CSV  ===================== */
+$("#csv").addEventListener("click", () => {
+  const head = ["Order","Date","Status","Paid on","Method","Name","Email","Phone",
+                "Address","City","Postcode","Marketing","Wine","Unit","Qty","Unit price","Line total",
+                "Order subtotal","Delivery","Order total"];
+  const q = c => '"' + String(c==null?"":c).replace(/"/g,'""') + '"';
+  const rows = [head.map(q).join(",")];
+  visible().forEach(o => {
+    const c = o.customers || {};
+    (o.order_items||[]).forEach(i => {
+      rows.push([o.order_no, o.created_at, o.status, o.paid_at||"", o.payment_method||"",
+        c.full_name, c.email, c.phone, [c.address_line1,c.address_line2].filter(Boolean).join(" "),
+        c.city, c.postcode, c.marketing_consent ? "yes" : "no",
+        i.wine_name, i.unit_type, i.qty, i.unit_price, i.line_total,
+        o.subtotal, o.shipping, o.total].map(q).join(","));
+    });
+  });
+  const url = URL.createObjectURL(new Blob(["\uFEFF" + rows.join("\r\n")], {type:"text/csv;charset=utf-8"}));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "rougevin-orders-" + new Date().toISOString().slice(0,10) + ".csv";
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+/* =====================  DEMARRAGE  ===================== */
+async function start(){
+  $("#login").style.display = "none";
+  $("#app").style.display = "block";
+  try{
+    const u = await (await fetch(SB + "/auth/v1/user", {
+      headers:{apikey:KEY, Authorization:"Bearer " + session.access_token}
+    })).json();
+    $("#whoami").textContent = u.email || "";
+  }catch(e){}
+  await loadOrders();
+  setInterval(() => { if(document.visibilityState === "visible") loadOrders().catch(()=>{}); }, 60000);
+}
+
+$("#signIn").addEventListener("click", async () => {
+  const btn = $("#signIn");
+  btn.disabled = true; $("#loginMsg").textContent = "";
+  try{
+    await signIn($("#email").value.trim(), $("#password").value);
+    await start();
+  }catch(err){
+    $("#loginMsg").textContent = err.message;
+    btn.disabled = false;
+  }
+});
+$("#password").addEventListener("keydown", e => { if(e.key === "Enter") $("#signIn").click(); });
+
+$("#signOut").addEventListener("click", () => { clearSession(); location.reload(); });
+
+try{
+  const s = JSON.parse(localStorage.getItem(STORE));
+  if(s && s.access_token){ session = s; start().catch(() => { clearSession(); location.reload(); }); }
+}catch(e){}
+})();
+</script>
+</body>
+</html>
