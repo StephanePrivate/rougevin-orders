@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rouge Vin | Tasting Notes &amp; Order Form</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   CONFIGURATION - remplacer les deux valeurs ci-dessous
+   ============================================================ */
+</style>
+<script>
+const RV_CONFIG = {
+  SUPABASE_URL : "https://rlmhrkkobojjsvmxsmcg.supabase.co",
+  PUBLISHABLE_KEY : "sb_publishable_a_FDnXwy7zGO2Lr9renhxw_QYdeAPXt",
+  EVENT_NAME : "South Coast Wine Festival"
+};
+</script>
+
+<style>
+:root{
+  --ink:#171213;
+  --crimson:#B30030;
+  --crimson-dark:#82001F;
+  --blush:#FBEFF2;
+  --paper:#FFFFFF;
+  --line:#E7D9DD;
+  --muted:#7C6A6F;
+  --ok:#1F6B4A;
+  --radius:2px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Jost',system-ui,-apple-system,sans-serif;
+  font-weight:300;
+  color:var(--ink);
+  background:var(--blush);
+  line-height:1.5;
+  padding-bottom:104px;
+}
+.wrap{max-width:660px;margin:0 auto;padding:0 20px}
+
+/* ---------- header ---------- */
+header{background:var(--paper);border-bottom:1px solid var(--line);padding:24px 0 18px}
+.brand{margin-bottom:16px}
+.brand svg{display:block;width:auto;height:clamp(46px,13vw,62px)}
+h1{
+  font-family:'Playfair Display',Georgia,serif;font-weight:400;
+  font-size:clamp(21px,5.4vw,28px);line-height:1.12;letter-spacing:-.01em;
+}
+h1 em{font-style:italic;color:var(--crimson)}
+.event{
+  margin-top:7px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
+}
+
+/* ---------- steps ---------- */
+.steps{display:flex;gap:0;margin:20px 0 26px;border:1px solid var(--line);background:var(--paper)}
+.steps li{
+  list-style:none;flex:1;text-align:center;padding:9px 4px;font-size:11px;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
+  border-right:1px solid var(--line);
+}
+.steps li:last-child{border-right:0}
+.steps li[aria-current="step"]{background:var(--crimson);color:#fff}
+.steps li.done{color:var(--ink)}
+
+/* ---------- panels ---------- */
+.panel{display:none}
+.panel.active{display:block;animation:rise .28s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.panel.active{animation:none}}
+
+.card{background:var(--paper);border:1px solid var(--line);padding:20px;margin-bottom:16px}
+h2{
+  font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:20px;margin-bottom:4px;
+}
+.hint{font-size:13px;color:var(--muted);margin-bottom:18px}
+
+/* ---------- form ---------- */
+.field{margin-bottom:15px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.row{grid-template-columns:1fr}}
+label{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+label .req{color:var(--crimson)}
+input[type=text],input[type=email],input[type=tel]{
+  width:100%;font-family:inherit;font-size:16px;font-weight:400;color:var(--ink);
+  padding:11px 12px;border:1px solid var(--line);background:#fff;border-radius:var(--radius);
+}
+input:focus{outline:2px solid var(--crimson);outline-offset:1px;border-color:var(--crimson)}
+.err{color:var(--crimson);font-size:12.5px;margin-top:5px;display:none}
+.formErr{
+  display:none;background:var(--crimson);color:#fff;font-size:13.5px;
+  padding:10px 12px;margin-top:16px;border-radius:var(--radius);
+}
+.formErr.show{display:block}
+.contact-hint{font-size:12.5px;color:var(--muted);margin:-6px 0 13px}
+.field.invalid .err{display:block}
+.field.invalid input{border-color:var(--crimson)}
+
+.choice{display:flex;gap:10px;flex-wrap:wrap}
+.choice label{
+  flex:1;min-width:150px;display:flex;align-items:center;gap:9px;margin:0;padding:12px;
+  border:1px solid var(--line);cursor:pointer;text-transform:none;letter-spacing:0;
+  font-size:14px;color:var(--ink);background:#fff;
+}
+.choice label:has(input:checked){border-color:var(--crimson);background:var(--blush)}
+.consent{display:flex;gap:10px;align-items:flex-start;margin-top:6px}
+.consent input{margin-top:3px;width:17px;height:17px;accent-color:var(--crimson);flex:0 0 auto}
+.consent span{font-size:13.5px;color:var(--ink)}
+.consent small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+
+/* ---------- wine table ---------- */
+.wine{border-bottom:1px solid var(--line);padding:15px 0;display:flex;gap:14px;align-items:flex-start}
+.wine:last-of-type{border-bottom:0;padding-bottom:4px}
+.no{
+  font-family:'Playfair Display',Georgia,serif;font-size:14px;color:var(--crimson);
+  width:22px;flex:0 0 22px;padding-top:2px;
+}
+.wine-body{flex:1;min-width:0}
+.wine h3{font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:17px;line-height:1.25}
+.meta{font-size:12px;color:var(--muted);margin-top:2px}
+.buys{display:flex;flex-direction:column;gap:8px;margin-top:11px}
+.buy{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--blush);padding:8px 10px;border:1px solid transparent;
+}
+.buy.on{border-color:var(--crimson);background:#fff}
+.buy-label{font-size:13px;line-height:1.25}
+.buy-label b{font-weight:500}
+.buy-label span{display:block;color:var(--muted);font-size:12px}
+.save{color:var(--crimson);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.stepper{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+.stepper button{
+  width:34px;height:34px;border:1px solid var(--line);background:#fff;color:var(--ink);
+  font-family:inherit;font-size:17px;line-height:1;cursor:pointer;border-radius:var(--radius);
+}
+.stepper button:hover{border-color:var(--crimson);color:var(--crimson)}
+.stepper button:focus-visible{outline:2px solid var(--crimson);outline-offset:1px}
+.stepper output{width:30px;text-align:center;font-size:15px;font-weight:400}
+
+/* ---------- review ---------- */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{
+  background:var(--crimson);color:#fff;font-weight:400;font-size:11px;letter-spacing:.12em;
+  text-transform:uppercase;text-align:left;padding:8px 9px;
+}
+th.r,td.r{text-align:right}
+td{padding:9px;border-bottom:1px solid var(--line);vertical-align:top}
+tfoot td{border-bottom:0;padding-top:11px;font-size:15px}
+tfoot .grand td{font-family:'Playfair Display',Georgia,serif;font-size:19px;padding-top:4px}
+.who{font-size:14px;line-height:1.65}
+.who b{font-weight:500}
+
+/* ---------- bar & buttons ---------- */
+.bar{
+  position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;
+  padding:12px 20px calc(12px + env(safe-area-inset-bottom));z-index:20;
+}
+.bar-in{max-width:660px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.bar-total{flex:1;min-width:0}
+.bar-total small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.62}
+.bar-total strong{font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:21px}
+button.cta{
+  font-family:inherit;font-size:14px;letter-spacing:.12em;text-transform:uppercase;
+  background:var(--crimson);color:#fff;border:0;padding:13px 20px;cursor:pointer;border-radius:var(--radius);
+}
+button.cta:hover{background:var(--crimson-dark)}
+button.cta:disabled{background:#584c4f;cursor:not-allowed}
+button.cta:focus-visible{outline:2px solid #fff;outline-offset:2px}
+button.ghost{
+  font-family:inherit;font-size:13px;letter-spacing:.1em;text-transform:uppercase;
+  background:none;border:0;color:#fff;opacity:.72;cursor:pointer;padding:13px 4px;
+}
+button.ghost:hover{opacity:1}
+button.link{
+  font-family:inherit;font-size:13px;background:none;border:0;border-bottom:1px solid var(--crimson);
+  color:var(--crimson);cursor:pointer;padding:0 0 1px;
+}
+
+/* ---------- confirmation ---------- */
+.done-card{background:var(--paper);border:1px solid var(--line);padding:28px 20px;text-align:center}
+.tick{
+  width:46px;height:46px;border:1px solid var(--crimson);border-radius:50%;color:var(--crimson);
+  display:grid;place-items:center;margin:0 auto 16px;font-size:22px;
+}
+.orderno{
+  font-family:'Playfair Display',Georgia,serif;font-size:30px;margin:6px 0 2px;letter-spacing:.02em;
+}
+.copy{margin-top:18px;font-size:13px;color:var(--muted);word-break:break-all}
+
+/* ---------- offline ---------- */
+.offline{
+  background:var(--ink);color:#fff;font-size:13px;padding:9px 20px;display:none;
+}
+.offline.show{display:block}
+.offline b{font-weight:500}
+.pill{
+  display:inline-block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  border:1px solid currentColor;padding:2px 7px;margin-left:8px;
+}
+.foot{text-align:center;font-size:12px;color:var(--muted);padding:26px 0 8px}
+</style>
+</head>
+<body>
+
+<div class="offline" id="offlineBar"></div>
+
+<header>
+  <div class="wrap">
+    <div class="brand"><svg role="img" aria-label="Rouge Vin, exclusive wine boutique" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" id="Group_1923" data-name="Group 1923" width="310.031" height="99.556" viewBox="0 0 310.031 99.556"><defs><clipPath id="clip-path"><rect id="Rectangle_4" data-name="Rectangle 4" width="310.031" height="99.555" fill="none"></rect></clipPath></defs><path id="Path_1" data-name="Path 1" d="M31.368,59.835l-1.315,6.576h4.781l.159-.819H31.152l.423-2.122H34.88l.161-.8H31.733l.4-2.019h3.711l.161-.818Z" transform="translate(15.959 31.774)" fill="#b30030"></path><path id="Path_2" data-name="Path 2" d="M42.164,59.835l-2.338,2.508-1.361-2.508h-.988l1.729,3.157-3.194,3.419h1.127l2.471-2.687,1.454,2.687H42.07l-1.842-3.354,3.005-3.221Z" transform="translate(19.124 31.774)" fill="#b30030"></path><g id="Group_6" data-name="Group 6" transform="translate(0 0)"><g id="Group_5" data-name="Group 5" clip-path="url(#clip-path)"><path id="Path_3" data-name="Path 3" d="M43.053,63.741a3.849,3.849,0,0,1,4.03-3.956A2.821,2.821,0,0,1,49.5,60.809l-.677.583a2.152,2.152,0,0,0-1.8-.772,2.947,2.947,0,0,0-3.025,3.062c0,1.194.781,1.993,2.264,1.993a2.715,2.715,0,0,0,1.992-.781l.545.622a3.456,3.456,0,0,1-2.6,1c-1.983,0-3.137-1.127-3.137-2.771" transform="translate(22.863 31.748)" fill="#b30030"></path><path id="Path_4" data-name="Path 4" d="M51.211,59.835h.94L51,65.592h3.569l-.159.819H49.9Z" transform="translate(26.497 31.774)" fill="#b30030"></path><path id="Path_5" data-name="Path 5" d="M56.213,64.289a4.021,4.021,0,0,1,.073-.715l.743-3.739h.94l-.752,3.73a2.984,2.984,0,0,0-.064.62c0,.968.571,1.465,1.614,1.465,1.165,0,1.869-.648,2.16-2.094l.743-3.72h.922l-.752,3.786c-.386,1.915-1.458,2.865-3.157,2.865-1.56,0-2.47-.827-2.47-2.2" transform="translate(29.851 31.774)" fill="#b30030"></path><path id="Path_6" data-name="Path 6" d="M62.952,65.713l.413-.752a3.245,3.245,0,0,0,2.133.752c1.061,0,1.774-.4,1.774-1.118,0-1.372-3.373-.666-3.373-2.771,0-1.259,1.13-2.038,2.734-2.038a3.914,3.914,0,0,1,2.114.554l-.375.77a3.084,3.084,0,0,0-1.787-.525c-1.079,0-1.765.458-1.765,1.154,0,1.381,3.373.724,3.373,2.724,0,1.277-1.147,2.049-2.782,2.049a3.85,3.85,0,0,1-2.46-.8" transform="translate(33.43 31.748)" fill="#b30030"></path><path id="Path_7" data-name="Path 7" d="M70.816,59.835h.94l-1.315,6.576H69.5Z" transform="translate(36.907 31.774)" fill="#b30030"></path><path id="Path_8" data-name="Path 8" d="M80.733,59.835l-4.21,6.576H75.6l-1.577-6.576h.968l1.278,5.411,3.483-5.411Z" transform="translate(39.31 31.774)" fill="#b30030"></path><path id="Path_9" data-name="Path 9" d="M82.634,60.651l-.4,2.021h3.307l-.161.8H82.072l-.423,2.122h3.841l-.159.819H80.55l1.314-6.576h4.642l-.162.816Z" transform="translate(42.775 31.774)" fill="#b30030"></path><path id="Path_10" data-name="Path 10" d="M100.761,59.835l-3.514,6.576h-1l-.733-5.222-2.863,5.222h-1l-.883-6.576h.92l.713,5.363,2.914-5.363H96.2l.732,5.374,2.894-5.374Z" transform="translate(48.205 31.774)" fill="#b30030"></path><path id="Path_11" data-name="Path 11" d="M100.953,59.835h.94l-1.315,6.576h-.94Z" transform="translate(52.911 31.774)" fill="#b30030"></path><path id="Path_12" data-name="Path 12" d="M110.965,59.835l-1.315,6.576h-.769l-2.941-5.063-1,5.063H104l1.314-6.576h.77l2.94,5.063,1-5.063Z" transform="translate(55.226 31.774)" fill="#b30030"></path><path id="Path_13" data-name="Path 13" d="M113.52,60.651l-.4,2.021h3.307l-.161.8h-3.305l-.423,2.122h3.841l-.159.819h-4.781l1.314-6.576h4.642l-.162.816Z" transform="translate(59.176 31.774)" fill="#b30030"></path><path id="Path_14" data-name="Path 14" d="M128.131,64.353c0,1.363-1.136,2.058-2.855,2.058h-3.165l1.315-6.576h2.91c1.317,0,2.078.5,2.078,1.448A1.788,1.788,0,0,1,127.2,63.02a1.317,1.317,0,0,1,.931,1.334m-.931.009c0-.666-.487-.9-1.37-.9h-2.2L123.2,65.65h2.142c1.185,0,1.859-.452,1.859-1.288M124.205,60.6l-.423,2.105h1.925c1.033,0,1.729-.423,1.729-1.269,0-.573-.479-.836-1.3-.836Z" transform="translate(64.845 31.774)" fill="#b30030"></path><path id="Path_15" data-name="Path 15" d="M129.261,63.741a3.837,3.837,0,0,1,3.99-3.955c1.963,0,3.1,1.127,3.1,2.77a3.846,3.846,0,0,1-4,3.956c-1.963,0-3.09-1.127-3.09-2.771m6.143-1.128a1.947,1.947,0,0,0-2.228-1.99,2.934,2.934,0,0,0-2.978,3.061,1.956,1.956,0,0,0,2.237,1.993,2.927,2.927,0,0,0,2.969-3.064" transform="translate(68.642 31.748)" fill="#b30030"></path><path id="Path_16" data-name="Path 16" d="M137.111,64.289a4.02,4.02,0,0,1,.073-.715l.743-3.739h.94l-.752,3.73a2.985,2.985,0,0,0-.064.62c0,.968.571,1.465,1.614,1.465,1.165,0,1.869-.648,2.16-2.094l.743-3.72h.922l-.752,3.786c-.386,1.915-1.458,2.865-3.157,2.865-1.56,0-2.47-.827-2.47-2.2" transform="translate(72.811 31.774)" fill="#b30030"></path><path id="Path_17" data-name="Path 17" d="M146.432,60.651h-2.243l.159-.816h5.438l-.17.816h-2.244l-1.156,5.76h-.929Z" transform="translate(76.569 31.774)" fill="#b30030"></path><path id="Path_18" data-name="Path 18" d="M151.427,59.835h.94l-1.315,6.576h-.94Z" transform="translate(79.714 31.774)" fill="#b30030"></path><path id="Path_19" data-name="Path 19" d="M160.735,66.539l.386.574a2.061,2.061,0,0,1-1.624.694,2.7,2.7,0,0,1-2.292-1.315,2.654,2.654,0,0,1-2.685-2.751,3.837,3.837,0,0,1,3.99-3.955c1.964,0,3.1,1.127,3.1,2.77a3.819,3.819,0,0,1-3.249,3.9,1.354,1.354,0,0,0,1.164.612,1.67,1.67,0,0,0,1.211-.527m-3.042-.864a2.926,2.926,0,0,0,2.969-3.064,1.947,1.947,0,0,0-2.228-1.99,2.933,2.933,0,0,0-2.976,3.061,1.955,1.955,0,0,0,2.235,1.993" transform="translate(82.055 31.748)" fill="#b30030"></path><path id="Path_20" data-name="Path 20" d="M162.37,64.289a4.02,4.02,0,0,1,.073-.715l.743-3.739h.94l-.752,3.73a2.984,2.984,0,0,0-.064.62c0,.968.571,1.465,1.614,1.465,1.165,0,1.869-.648,2.16-2.094l.743-3.72h.922L168,63.621c-.386,1.915-1.458,2.865-3.157,2.865-1.56,0-2.47-.827-2.47-2.2" transform="translate(86.224 31.774)" fill="#b30030"></path><path id="Path_21" data-name="Path 21" d="M171.475,60.651l-.4,2.021h3.307l-.161.8h-3.306l-.423,2.122h3.841l-.159.819h-4.781l1.314-6.576h4.642l-.162.816Z" transform="translate(89.953 31.774)" fill="#b30030"></path><path id="Path_22" data-name="Path 22" d="M183.236,35.028a.117.117,0,0,0-.031-.077l.015.015a.241.241,0,0,0,.015.061" transform="translate(97.288 18.56)"></path><path id="Path_23" data-name="Path 23" d="M50.235,64.925a8.47,8.47,0,0,1-1.794,5.418,6.075,6.075,0,0,1-5.016,2.489q-5.858,0-9.081-2.966-3-2.744-3-8.678c0-.317.012-.8.037-1.464V58.261q0-5.783-2.782-8.421a9.29,9.29,0,0,0-6.7-2.453H13.583V66.1a4.5,4.5,0,0,0,.257,1.684q.549,1.357,7.213,1.245v2.234q-2.71-.22-5.236-.219H5.236q-2.524,0-5.236.219V69.025q.22,0,.952.037h.989q4.577,0,5.2-1.281A4.169,4.169,0,0,0,7.4,66.1V27.47a5.315,5.315,0,0,0-.219-1.649Q6.626,24.211,0,24.358V22.087H22.629A24.508,24.508,0,0,1,34.82,25.163q6.591,3.661,6.591,9.776,0,4.467-4.21,7.8a21.369,21.369,0,0,1-8.385,3.953q6.04,2.088,8.2,6.665a21.08,21.08,0,0,1,1.465,5.894l.877,6.225q1.134,5.785,4.321,5.784,3.7,0,4.8-6.407.181-1.134.88-1.134c.583,0,.877.4.877,1.208M34.015,34.938q0-7.177-5.236-9.373-3.075-1.281-11.5-1.281a8.182,8.182,0,0,0-2.526.256,2.043,2.043,0,0,0-1.173,2.087v19.15H21.6q12.413,0,12.412-10.838" transform="translate(0 11.729)"></path><path id="Path_24" data-name="Path 24" d="M83.013,47.362a26.561,26.561,0,0,1-6.7,18.086,22.625,22.625,0,0,1-34.526-.035,26.514,26.514,0,0,1-6.7-18.051,27.207,27.207,0,0,1,6.665-18.235,22.412,22.412,0,0,1,34.6,0,27.116,27.116,0,0,1,6.663,18.235m-7.4-.989q0-16.037-9.52-21.6a13.522,13.522,0,0,0-14.023-.037q-9.595,5.6-9.593,21.638,0,17.174,9.7,23.14a13.025,13.025,0,0,0,6.922,2.05,13.3,13.3,0,0,0,6.737-2.013q9.774-5.712,9.776-23.177" transform="translate(18.631 11.131)"></path><path id="Path_25" data-name="Path 25" d="M116.927,24.286q-6.15-.037-7.176,3.113a8.263,8.263,0,0,0-.292,2.489V54.346a19.7,19.7,0,0,1-4.321,12.778,14.635,14.635,0,0,1-11.9,5.747,17.633,17.633,0,0,1-12.815-5.253,17.18,17.18,0,0,1-5.345-12.724V27.067a3.548,3.548,0,0,0-.257-1.574q-.73-1.392-7.139-1.208V22.015q2.673.22,5.711.22h9.851q3.075,0,5.711-.22v2.271q-1.757-.037-2.2-.037-4.322,0-4.98,1.245a4.115,4.115,0,0,0-.329,1.868v27.79q0,10.911,7.031,14.389a10.8,10.8,0,0,0,4.905,1.134A12.519,12.519,0,0,0,103.6,65.7a17.18,17.18,0,0,0,3.662-11.02V29.594q0-3.257-2.307-4.466a11.792,11.792,0,0,0-5.126-.842V22.015q7.507.22,8.568.22t8.531-.22Z" transform="translate(35.941 11.691)"></path><path id="Path_26" data-name="Path 26" d="M150.068,54.355a15.677,15.677,0,0,0-3.55.22q-1.465.549-1.465,2.966V70.722q0,1.061-.585,1.061-1.539,0-4.65-4.466-3.553,6.113-13.513,6.113A23.723,23.723,0,0,1,108.328,65.6a25.936,25.936,0,0,1-7.213-18.38,26.129,26.129,0,0,1,7.177-18.345,23.506,23.506,0,0,1,17.867-7.908q7.25,0,13.364,6.187l3.624-5.271q.622-.914,1.136-.916.769,0,.769,1.208l.037,18.417q0,.953-1.135.952-.99,0-1.208-1.171-.441-2.2-1.686-6.481a18.107,18.107,0,0,0-5.382-7.542,13.332,13.332,0,0,0-8.6-3.113,16.286,16.286,0,0,0-7.249,1.684q-11.315,5.565-11.314,22.3,0,16.7,11.423,22.3a16.92,16.92,0,0,0,7.543,1.721,13.435,13.435,0,0,0,7.617-2.049,7.6,7.6,0,0,0,3.587-6.7V57.87a4.532,4.532,0,0,0-.329-2.05q-.845-1.465-6.407-1.465h-2.307v-2.16q2.379.184,7.1.182,6.738,0,13.328-.182Z" transform="translate(53.695 11.132)"></path><path id="Path_27" data-name="Path 27" d="M180.951,52.659l-3.076,18.6H136.318V69.024c1.147.026,1.794.037,1.94.037q4.577,0,5.2-1.39a4.617,4.617,0,0,0,.257-1.758V27.359a4.665,4.665,0,0,0-.257-1.721q-.622-1.5-7.139-1.281V22.086h40.568l2.052,16.185h-1.794q-.88-7.983-3.48-10.765-2.928-3.149-10.728-3.149h-9.629a4.61,4.61,0,0,0-2.526.439q-.7.549-.7,2.453V44.6H156.6q4.9,0,6.444-1.794,1.355-1.61,1.353-6.591h1.868V55.3H164.4q0-4.979-1.392-6.591-1.536-1.83-6.406-1.831h-6.518V66.132q0,1.9.7,2.454a4.629,4.629,0,0,0,2.526.438h10q8.64,0,11.936-4.063,2.453-3.075,3.918-12.3Z" transform="translate(72.389 11.728)"></path><path id="Path_28" data-name="Path 28" d="M189.6,39.573a3.569,3.569,0,0,0-3.7,2.284L178.281,61.9a.856.856,0,0,1-.831.64q-.537,0-.813-.744l-7.911-20.928a1.894,1.894,0,0,0-1.4-1.229,8.521,8.521,0,0,0-1.957-.069V38.5q3.707.1,5.956.1,1.989,0,3.253-.1v1.073q-2.8-.018-2.8.969,0,.519,3.047,8.395,1.833,4.726,3.668,9.453l6.25-16.445a2.056,2.056,0,0,0,.156-.692q0-1.628-2.476-1.68V38.5q2.666.1,3.86.1,1.716,0,3.324-.1Z" transform="translate(87.815 20.445)"></path><path id="Path_29" data-name="Path 29" d="M210.573,39.573q-3.53-.018-3.531,2.509V61.245q0,.553-.45.554-.278,0-.589-.45L192.069,40.957c-.139-.2-.248-.34-.329-.432V58.319q0,2.441,3.514,2.424V61.8q-3.6-.1-3.981-.1t-3.982.1V60.743q3.5.018,3.5-2.424V40.455c0-.334-.049-.536-.147-.6a1.678,1.678,0,0,0-.684-.156q-.776-.069-2.666-.069V38.552h5.92a.966.966,0,0,1,.831.45l12.048,17.639V41.979q0-2.4-3.514-2.405V38.5q3.548.1,4.016.1.45,0,3.981-.1Z" transform="translate(99.458 20.445)"></path><path id="Path_30" data-name="Path 30" d="M210.733,30.951c-1.886,6.071-6.994,8.958-12.651,10.275a30.362,30.362,0,0,1-13.811,0c-5.657-1.317-10.765-4.2-12.651-10.275-.983-3.635-.394-8.428.452-12.475a.678.678,0,0,1,.04-.2,1.534,1.534,0,0,1,.372-.629c.06-.058.057-.07.115-.13.072-.083.086-.057.161-.126,1.827-1.277,5.835-1.9,5.835-1.9l-.02.038a12.9,12.9,0,0,1,10,2.4c1.219.825,2.358,1.748,3.595,2.554a7.746,7.746,0,0,0,8.271.314c2.613-1.611,4.342-4.97,3.772-7.7-.04-1.984-2.594-4.066-4.145-2.376-.551.628-.589,1.257-1.043,1.277-.765.038-.785-1.239-.687-1.788a4.044,4.044,0,0,1,3.143-3.123,3.6,3.6,0,0,1,.9-.118,4.884,4.884,0,0,1,1.689.334s4.518.747,6.4,12.141c.747,3.831,1.159,8.153.256,11.512" transform="translate(90.864 3.698)" fill="#b30030" fill-rule="evenodd"></path><path id="Path_31" data-name="Path 31" d="M192.575,84.773v1.516a3.057,3.057,0,0,0,.031.536,5,5,0,0,0,.276,1.378c.015.031.015.077.031.107.536,1.944,1.608,2.894,4.532,3.123h.031a14.841,14.841,0,0,0,2.741.2v1.393c-5.221-.153-8.1-.23-8.666-.23-.536,0-3.43.077-8.635.23V91.632a12.875,12.875,0,0,0,3.935-.475,4.122,4.122,0,0,0,3.307-2.741.722.722,0,0,0,.092-.23,4.414,4.414,0,0,0,.291-1.378,4.042,4.042,0,0,0,.031-.444V84.942l-.092-24.573a12.706,12.706,0,0,0-3.69-9c-3.705-3.659-9.186-6.155-12.371-9.446C166.363,33.836,171.89,17.745,180.3,0c-5.7,14.208-9.8,27.038-7.793,34.418,2.1,6.813,8.451,10.534,19,11.131q15.846-.9,19-11.131c2.021-7.38-2.082-20.21-7.778-34.418,8.39,17.745,13.917,33.836,5.879,41.92-3.4,3.506-9.37,6.124-13.014,10.212a12.111,12.111,0,0,0-2.955,7.992Z" transform="translate(90.536 0)" fill-rule="evenodd"></path><path id="Path_32" data-name="Path 32" d="M178.22,54.48h.015v1.332Z" transform="translate(94.641 28.931)"></path></g></g></svg></div>
+    <h1>Tasting Notes <em>&amp;</em> Order Form</h1>
+    <p class="event" id="eventName"></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <ol class="steps" id="steps">
+    <li aria-current="step">Your details</li>
+    <li>Choose wines</li>
+    <li>Confirm</li>
+  </ol>
+
+  <!-- ============ STEP 1 ============ -->
+  <section class="panel active" id="p1">
+    <div class="card">
+      <h2>Your details</h2>
+      <p class="hint">We use these to send your order confirmation and to arrange delivery. Please check the spelling of your email, it is how you will receive your order.</p>
+
+      <div class="field" id="f-name">
+        <label for="name">Full name <span class="req">*</span></label>
+        <input id="name" type="text" autocomplete="name" enterkeyhint="next">
+        <p class="err">Please enter your name.</p>
+      </div>
+
+      <p class="contact-hint">Your email is how we send your order confirmation, so please check it carefully. A mobile number is optional but helps us reach you about delivery.</p>
+
+      <div class="row">
+        <div class="field" id="f-email">
+          <label for="email">Email <span class="req">*</span></label>
+          <input id="email" type="email" autocomplete="email" inputmode="email" spellcheck="false">
+          <p class="err">Please enter a valid email address.</p>
+        </div>
+        <div class="field" id="f-email2">
+          <label for="email2">Confirm email <span class="req">*</span></label>
+          <input id="email2" type="email" inputmode="email" spellcheck="false" autocomplete="off">
+          <p class="err">The two email addresses do not match.</p>
+        </div>
+      </div>
+
+      <div class="field" id="f-phone">
+        <label for="phone">Mobile number <span style="text-transform:none;letter-spacing:0">(optional)</span></label>
+        <input id="phone" type="tel" autocomplete="tel" inputmode="tel">
+        <p class="err">Please enter a valid contact number.</p>
+      </div>
+
+      <div class="field">
+        <label>How would you like to receive the wine?</label>
+        <div class="choice">
+          <label><input type="radio" name="fulfil" value="delivery" checked> Deliver to my address</label>
+          <label><input type="radio" name="fulfil" value="collect"> Collect at the festival</label>
+        </div>
+      </div>
+
+      <div id="addressBlock">
+        <div class="field" id="f-addr">
+          <label for="addr1">Address <span class="req">*</span></label>
+          <input id="addr1" type="text" autocomplete="address-line1" placeholder="House and street">
+          <p class="err">Please enter your delivery address.</p>
+        </div>
+        <div class="field">
+          <input id="addr2" type="text" autocomplete="address-line2" placeholder="Second line (optional)">
+        </div>
+        <div class="row">
+          <div class="field" id="f-city">
+            <label for="city">Town or city <span class="req">*</span></label>
+            <input id="city" type="text" autocomplete="address-level2">
+            <p class="err">Please enter your town or city.</p>
+          </div>
+          <div class="field" id="f-post">
+            <label for="postcode">Postcode <span class="req">*</span></label>
+            <input id="postcode" type="text" autocomplete="postal-code" spellcheck="false">
+            <p class="err">Please enter your postcode.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="field" id="f-terms" style="margin-top:20px">
+        <div class="consent">
+          <input type="checkbox" id="terms">
+          <label for="terms" style="text-transform:none;letter-spacing:0;margin:0;color:inherit;font-size:13.5px">
+            <span>I agree that Rougevin Limited may hold these details to process and deliver my order.</span>
+          </label>
+        </div>
+        <p class="err">Please tick this box so we can process your order.</p>
+      </div>
+
+      <div class="consent">
+        <input type="checkbox" id="marketing">
+        <label for="marketing" style="text-transform:none;letter-spacing:0;margin:0;color:inherit;font-size:13.5px">
+          <span>Keep me posted on new wines and tastings.
+          <small>Optional. You can unsubscribe at any time.</small></span>
+        </label>
+      </div>
+
+      <p class="formErr" id="formErr"></p>
+    </div>
+  </section>
+
+  <!-- ============ STEP 2 ============ -->
+  <section class="panel" id="p2">
+    <div class="card">
+      <h2>Our selection</h2>
+      <p class="hint" id="wineHint">All wines are sold by the case of 6. Buy a full case and save 10%, or take single bottles at the case price per bottle.</p>
+      <div id="wineList"></div>
+    </div>
+  </section>
+
+  <!-- ============ STEP 3 ============ -->
+  <section class="panel" id="p3">
+    <div class="card">
+      <h2>Check your order</h2>
+      <p class="hint">Please confirm everything below is correct before you place the order.</p>
+      <table>
+        <thead><tr><th>Wine</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Total</th></tr></thead>
+        <tbody id="reviewBody"></tbody>
+        <tfoot id="reviewFoot"></tfoot>
+      </table>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:12px" id="shipNote"></p>
+    </div>
+    <div class="card">
+      <h2 style="font-size:17px">Sending to</h2>
+      <p class="who" id="reviewWho"></p>
+      <p style="margin-top:12px"><button class="link" id="editDetails">Edit my details</button></p>
+    </div>
+  </section>
+
+  <!-- ============ DONE ============ -->
+  <section class="panel" id="p4">
+    <div class="done-card">
+      <div class="tick" id="doneTick">&#10003;</div>
+      <p style="font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)" id="doneLabel">Order received</p>
+      <p class="orderno" id="doneNo"></p>
+      <p style="font-size:14px;color:var(--muted)" id="doneMsg"></p>
+      <p class="copy" id="doneLink"></p>
+      <p style="margin-top:22px"><button class="cta" id="newOrder">Start a new order</button></p>
+    </div>
+  </section>
+
+  <p class="foot">Rougevin Limited &middot; rougevin.wine</p>
+</main>
+
+<div class="bar" id="bar">
+  <div class="bar-in">
+    <button class="ghost" id="backBtn" hidden>Back</button>
+    <div class="bar-total"><small id="barLabel">Order total</small><strong id="barTotal">&pound;0.00</strong></div>
+    <button class="cta" id="nextBtn">Continue</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- catalogue de secours, utilise si le reseau est absent ---------- */
+const FALLBACK = [
+  {sku:"RV-VOUVRAY", name:"Vouvray Le Clos Extra Brut",     producer:"Le Clos de l'Epinay",  vintage:null,  colour:"sparkling", case_price:192, case_discount_pct:10, bottles_per_case:6, sort_order:10},
+  {sku:"RV-CREMANT", name:"Cr\u00e9mant Ros\u00e9, Blanc de Noirs", producer:"Jean Bailly",  vintage:null,  colour:"sparkling", case_price:192, case_discount_pct:10, bottles_per_case:6, sort_order:20},
+  {sku:"RV-BEAUMES", name:"Beaumes sec, Terres Blondes",    producer:"Vignoble Alain Ignace",vintage:null,  colour:"white",     case_price:162, case_discount_pct:10, bottles_per_case:6, sort_order:30},
+  {sku:"RV-MAGNOLIA",name:"Magnolia",                       producer:"Ch\u00e2teau Sainte-Croix",vintage:null,colour:"rose",   case_price:138, case_discount_pct:10, bottles_per_case:6, sort_order:40},
+  {sku:"RV-GERRA",   name:"Laurent Gerra",                  producer:null,                   vintage:null,  colour:"rose",      case_price:162, case_discount_pct:10, bottles_per_case:6, sort_order:50},
+  {sku:"RV-ANDRE",   name:"C\u00f4tes du Rh\u00f4ne, Secret d'Andr\u00e9", producer:"Mazurd",vintage:"2019",colour:"red",       case_price:162, case_discount_pct:10, bottles_per_case:6, sort_order:60},
+  {sku:"RV-ANGES",   name:"R\u00e9serve des Anges",         producer:null,                   vintage:null,  colour:"red",       case_price:162, case_discount_pct:10, bottles_per_case:6, sort_order:70},
+  {sku:"RV-CDRVILL", name:"C\u00f4tes du Rh\u00f4ne Villages", producer:"Domaine Mazurd",    vintage:"2017",colour:"red",       case_price:210, case_discount_pct:10, bottles_per_case:6, sort_order:80},
+  {sku:"RV-MAZURKA", name:"C\u00f4tes du Rh\u00f4ne, Mazurka", producer:"Mazurd",            vintage:"2016",colour:"red",       case_price:210, case_discount_pct:10, bottles_per_case:6, sort_order:90}
+];
+
+const COLOUR = {sparkling:"Sparkling", white:"White", rose:"Ros\u00e9", red:"Red"};
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const money = n => "\u00a3" + Number(n).toFixed(2);
+const casePrice   = w => Math.round(w.case_price * (1 - w.case_discount_pct/100) * 100)/100;
+const bottlePrice = w => Math.round(w.case_price / w.bottles_per_case * 100)/100;
+
+let wines = [];
+let cart  = {};          // sku -> {case:n, bottle:n}
+let step  = 1;
+let shipPerCase = 12.50;  // valeurs de secours, ecrasees par la table settings
+let freeShipOver = 200;
+
+const isDelivery = () => document.querySelector("input[name=fulfil]:checked").value === "delivery";
+
+/* =====================  CATALOGUE  ===================== */
+async function loadWines(){
+  try{
+    const r = await fetch(RV_CONFIG.SUPABASE_URL + "/rest/v1/wines?select=*&active=eq.true&order=sort_order.asc", {
+      headers:{apikey:RV_CONFIG.PUBLISHABLE_KEY, Authorization:"Bearer "+RV_CONFIG.PUBLISHABLE_KEY}
+    });
+    if(!r.ok) throw new Error(r.status);
+    const data = await r.json();
+    wines = data.length ? data : FALLBACK;
+  }catch(e){
+    wines = FALLBACK;
+  }
+  renderWines();
+}
+
+async function loadSettings(){
+  try{
+    const r = await fetch(RV_CONFIG.SUPABASE_URL + "/rest/v1/settings?select=key,value", {
+      headers:{apikey:RV_CONFIG.PUBLISHABLE_KEY, Authorization:"Bearer "+RV_CONFIG.PUBLISHABLE_KEY}
+    });
+    const d = await r.json();
+    if(Array.isArray(d)) d.forEach(s => {
+      if(s.key === "shipping_per_case")  shipPerCase  = Number(s.value);
+      if(s.key === "free_shipping_over") freeShipOver = Number(s.value);
+    });
+    if(step === 3) renderReview();
+  }catch(e){ /* on garde la valeur de secours */ }
+}
+
+function renderWines(){
+  $("#wineList").innerHTML = wines.map((w,i) => {
+    const meta = [COLOUR[w.colour]||"", w.producer||"", w.vintage||""].filter(Boolean).join("  \u00b7  ");
+    return `<div class="wine" data-sku="${w.sku}">
+      <div class="no">${i+1}.</div>
+      <div class="wine-body">
+        <h3>${w.name}</h3>
+        <p class="meta">${meta}</p>
+        <div class="buys">
+          <div class="buy" data-unit="case">
+            <span class="buy-label"><b>Case of ${w.bottles_per_case}</b> ${money(casePrice(w))}
+              <span class="save">Save 10%</span></span>
+            ${stepper(w.sku,"case")}
+          </div>
+          <div class="buy" data-unit="bottle">
+            <span class="buy-label"><b>Single bottle</b> ${money(bottlePrice(w))}
+              <span>Per bottle, no discount</span></span>
+            ${stepper(w.sku,"bottle")}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function stepper(sku,unit){
+  return `<div class="stepper">
+    <button type="button" data-act="minus" data-sku="${sku}" data-unit="${unit}" aria-label="Remove one">&minus;</button>
+    <output id="q-${sku}-${unit}">0</output>
+    <button type="button" data-act="plus" data-sku="${sku}" data-unit="${unit}" aria-label="Add one">+</button>
+  </div>`;
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]");
+  if(!b) return;
+  const {sku, unit, act} = b.dataset;
+  cart[sku] = cart[sku] || {case:0, bottle:0};
+  cart[sku][unit] = Math.max(0, cart[sku][unit] + (act === "plus" ? 1 : -1));
+  document.getElementById("q-"+sku+"-"+unit).textContent = cart[sku][unit];
+  b.closest(".buy").classList.toggle("on", cart[sku][unit] > 0);
+  updateBar();
+});
+
+/* =====================  PANIER  ===================== */
+function lines(){
+  const out = [];
+  wines.forEach(w => {
+    const c = cart[w.sku];
+    if(!c) return;
+    if(c.case)   out.push({sku:w.sku, name:w.name, unit_type:"case",   qty:c.case,   unit_price:casePrice(w)});
+    if(c.bottle) out.push({sku:w.sku, name:w.name, unit_type:"bottle", qty:c.bottle, unit_price:bottlePrice(w)});
+  });
+  return out;
+}
+const subtotal = () => lines().reduce((s,l) => s + Math.round(l.unit_price*l.qty*100)/100, 0);
+const bottleCount = () => lines().reduce((s,l) => s + (l.unit_type === "case" ? l.qty*6 : l.qty), 0);
+const shipUnits = () => Math.ceil(bottleCount() / 6);
+const freeShip  = () => freeShipOver > 0 && subtotal() >= freeShipOver;
+const toFreeShip = () => Math.round((freeShipOver - subtotal())*100)/100;
+const shipping  = () => (!isDelivery() || freeShip())
+                        ? 0 : Math.round(shipUnits() * shipPerCase * 100)/100;
+const grandTotal = () => Math.round((subtotal() + shipping())*100)/100;
+
+function updateBar(){
+  if(step === 3){
+    $("#barTotal").textContent = money(grandTotal());
+    $("#barLabel").textContent = isDelivery() ? "Total incl. delivery" : "Order total";
+  }else{
+    $("#barTotal").textContent = money(subtotal());
+    $("#barLabel").textContent = step === 2 && bottleCount()
+        ? bottleCount() + " bottle" + (bottleCount()>1?"s":"") + " selected"
+        : "Wines subtotal";
+  }
+  if(step === 2){
+    $("#nextBtn").disabled = lines().length === 0;
+    const h = $("#wineHint");
+    if(isDelivery() && lines().length){
+      h.textContent = freeShip()
+        ? "Delivery is on us on this order."
+        : "Add " + money(toFreeShip()) + " of wine and delivery is on us.";
+      h.style.color = "var(--crimson)";
+    }else{
+      h.textContent = "All wines are sold by the case of 6. Buy a full case and save 10%, " +
+                      "or take single bottles at the case price per bottle.";
+      h.style.color = "";
+    }
+  }
+}
+
+/* =====================  NAVIGATION  ===================== */
+function goto(n){
+  step = n;
+  $$(".panel").forEach(p => p.classList.remove("active"));
+  $("#p"+n).classList.add("active");
+  $$("#steps li").forEach((li,i) => {
+    li.removeAttribute("aria-current");
+    li.classList.toggle("done", i+1 < n);
+    if(i+1 === n) li.setAttribute("aria-current","step");
+  });
+  $("#steps").hidden = n === 4;
+  $("#bar").hidden   = n === 4;
+  $("#backBtn").hidden = n === 1;
+  $("#nextBtn").textContent = n === 3 ? "Place order" : "Continue";
+  $("#nextBtn").disabled = false;
+  if(n === 3) renderReview();
+  updateBar();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* =====================  VALIDATION  ===================== */
+const isEmail = v => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v);
+function flag(id, bad){ $("#"+id).classList.toggle("invalid", bad); return !bad; }
+
+function validateDetails(){
+  const collect  = !isDelivery();
+  const email    = $("#email").value.trim();
+  const email2   = $("#email2").value.trim();
+  const phone    = $("#phone").value.replace(/\D/g,"");
+  const hasEmail = isEmail(email);
+  const hasPhone = phone.length >= 7;
+  const problems = [];
+
+  // Nom
+  if(!flag("f-name", $("#name").value.trim().length < 2)) problems.push("your name");
+
+  // Email obligatoire
+  $("#f-email .err").textContent = email
+      ? "This email address does not look right."
+      : "Please enter your email address.";
+  if(!flag("f-email", !hasEmail)) problems.push("a valid email address");
+
+  // Confirmation d'email
+  if(hasEmail && !flag("f-email2", email.toLowerCase() !== email2.toLowerCase()))
+    problems.push("the same email twice");
+
+  // Telephone facultatif, controle seulement s'il est renseigne
+  if(!flag("f-phone", phone.length > 0 && !hasPhone)) problems.push("a valid mobile number");
+
+  // Adresse, uniquement en livraison
+  if(!collect){
+    if(!flag("f-addr", !$("#addr1").value.trim())) problems.push("your delivery address");
+    if(!flag("f-city", !$("#city").value.trim()))  problems.push("your town or city");
+    if(!flag("f-post", !$("#postcode").value.trim())) problems.push("your postcode");
+  }else{
+    flag("f-addr", false); flag("f-city", false); flag("f-post", false);
+  }
+
+  // Consentement
+  if(!flag("f-terms", !$("#terms").checked)) problems.push("your agreement at the bottom");
+
+  const box = $("#formErr");
+  if(problems.length){
+    const uniq = problems.filter((p,i) => problems.indexOf(p) === i);
+    box.textContent = "We still need " + (uniq.length > 1
+        ? uniq.slice(0,-1).join(", ") + " and " + uniq[uniq.length-1]
+        : uniq[0]) + ".";
+    box.classList.add("show");
+    const first = $(".field.invalid");
+    if(first) first.scrollIntoView({block:"center", behavior:"smooth"});
+    else box.scrollIntoView({block:"center", behavior:"smooth"});
+    return false;
+  }
+  box.classList.remove("show");
+  return true;
+}
+
+$$("input[name=fulfil]").forEach(r => r.addEventListener("change", () => {
+  $("#addressBlock").style.display = isDelivery() ? "" : "none";
+  updateBar();
+}));
+
+/* =====================  RECAPITULATIF  ===================== */
+function customer(){
+  const collect = $("input[name=fulfil]:checked").value === "collect";
+  return {
+    full_name: $("#name").value.trim(),
+    email: $("#email").value.trim().toLowerCase(),
+    phone: $("#phone").value.trim(),
+    _hasEmail: !!$("#email").value.trim(),
+    address_line1: collect ? "" : $("#addr1").value.trim(),
+    address_line2: collect ? "" : $("#addr2").value.trim(),
+    city: collect ? "" : $("#city").value.trim(),
+    postcode: collect ? "" : $("#postcode").value.trim(),
+    country: "United Kingdom",
+    marketing_consent: $("#marketing").checked
+  };
+}
+
+function renderReview(){
+  $("#reviewBody").innerHTML = lines().map(l => `<tr>
+      <td>${l.name}<br><span style="color:var(--muted);font-size:12.5px">${l.unit_type === "case" ? "Case of 6" : "Single bottle"}</span></td>
+      <td class="r">${l.qty}</td>
+      <td class="r">${money(l.unit_price)}</td>
+      <td class="r">${money(Math.round(l.unit_price*l.qty*100)/100)}</td>
+    </tr>`).join("");
+  const ship = shipping();
+  let shipLabel;
+  if(!isDelivery())      shipLabel = "Collection at the festival";
+  else if(freeShip())    shipLabel = "Delivery, free over " + money(freeShipOver);
+  else                   shipLabel = "Delivery, " + shipUnits() + " case" +
+                                     (shipUnits()>1?"s":"") + " at " + money(shipPerCase);
+
+  const nudge = (isDelivery() && !freeShip())
+    ? `<tr><td colspan="4" class="r" style="color:var(--crimson);font-size:13px">
+         Add ${money(toFreeShip())} of wine and delivery is on us.</td></tr>` : "";
+
+  $("#reviewFoot").innerHTML = `
+    <tr><td colspan="3" class="r">Bottles</td><td class="r">${bottleCount()}</td></tr>
+    <tr><td colspan="3" class="r">Wines</td><td class="r">${money(subtotal())}</td></tr>
+    <tr><td colspan="3" class="r">${shipLabel}</td><td class="r">${money(ship)}</td></tr>
+    ${nudge}
+    <tr class="grand"><td colspan="3" class="r">Total</td><td class="r">${money(grandTotal())}</td></tr>`;
+
+  $("#shipNote").textContent = !isDelivery()
+    ? "Prices include VAT. No delivery charge, you are collecting at the festival."
+    : "Prices include VAT. Delivery is " + money(shipPerCase) +
+      " per case of 6 bottles, any part case counting as one, and free once your wines reach " +
+      money(freeShipOver) + ".";
+  const c = customer();
+  const collect = $("input[name=fulfil]:checked").value === "collect";
+  $("#reviewWho").innerHTML = `<b>${c.full_name}</b><br>` +
+    (c.email ? c.email + "<br>" : "") + (c.phone ? c.phone + "<br>" : "") +
+    (collect ? "<em>Collecting at the festival</em>"
+             : [c.address_line1, c.address_line2, c.city, c.postcode].filter(Boolean).join("<br>"));
+}
+
+/* =====================  ENVOI  ===================== */
+const QUEUE = "rv_queue";
+const readQueue  = () => { try{ return JSON.parse(localStorage.getItem(QUEUE)) || []; }catch(e){ return []; } };
+const writeQueue = q => localStorage.setItem(QUEUE, JSON.stringify(q));
+
+async function postOrder(payload){
+  const r = await fetch(RV_CONFIG.SUPABASE_URL + "/rest/v1/rpc/create_order", {
+    method:"POST",
+    headers:{
+      apikey:RV_CONFIG.PUBLISHABLE_KEY,
+      Authorization:"Bearer "+RV_CONFIG.PUBLISHABLE_KEY,
+      "Content-Type":"application/json"
+    },
+    body: JSON.stringify(payload)
+  });
+  if(!r.ok) throw new Error("HTTP " + r.status + " " + await r.text());
+  return r.json();
+}
+
+async function submit(){
+  const btn = $("#nextBtn");
+  btn.disabled = true; btn.textContent = "Sending\u2026";
+  const payload = {
+    p_customer: customer(),
+    p_items: lines().map(l => ({sku:l.sku, unit_type:l.unit_type, qty:l.qty})),
+    p_event: RV_CONFIG.EVENT_NAME,
+    p_delivery: isDelivery()
+  };
+  try{
+    const res = await postOrder(payload);
+    showDone(res, true);
+  }catch(e){
+    const q = readQueue();
+    const local = "TEMP-" + Date.now().toString(36).toUpperCase().slice(-5);
+    q.push({ref:local, payload:payload, at:new Date().toISOString()});
+    writeQueue(q);
+    showDone({order_no:local, total:grandTotal()}, false);
+  }finally{
+    btn.disabled = false; btn.textContent = "Place order";
+  }
+}
+
+function showDone(res, online){
+  $("#doneNo").textContent = res.order_no;
+  if(online){
+    $("#doneLabel").textContent = "Order received";
+    const c = customer();
+    $("#doneMsg").textContent = money(res.total) + " in total. Please show this screen at the till to pay.";
+    $("#doneLink").innerHTML = "Take a screenshot or note your order number.<br>" +
+      "A confirmation will follow by email to " + c.email + ".";
+  }else{
+    $("#doneLabel").textContent = "Saved on this device";
+    $("#doneMsg").textContent = "The connection dropped, so your order is stored on this device and " +
+      "will go through as soon as we are back online. Please show this reference at the till.";
+    $("#doneLink").textContent = "";
+  }
+  goto(4);
+  refreshOfflineBar();
+}
+
+/* =====================  FILE D'ATTENTE  ===================== */
+async function flushQueue(){
+  let q = readQueue();
+  if(!q.length) return;
+  const kept = [];
+  for(const item of q){
+    try{ await postOrder(item.payload); }
+    catch(e){ kept.push(item); }
+  }
+  writeQueue(kept);
+  refreshOfflineBar();
+}
+
+function refreshOfflineBar(){
+  const n = readQueue().length;
+  const bar = $("#offlineBar");
+  if(!n && navigator.onLine){ bar.classList.remove("show"); return; }
+  bar.classList.add("show");
+  bar.innerHTML = navigator.onLine
+    ? "<b>" + n + " order" + (n>1?"s":"") + "</b> waiting to be sent. Retrying\u2026"
+    : "<b>Offline.</b> Orders are being saved on this device" + (n ? " (" + n + " waiting)." : ".");
+}
+
+window.addEventListener("online", () => { refreshOfflineBar(); flushQueue(); });
+window.addEventListener("offline", refreshOfflineBar);
+setInterval(() => { if(navigator.onLine) flushQueue(); }, 30000);
+
+/* =====================  BOUTONS  ===================== */
+$("#nextBtn").addEventListener("click", () => {
+  if(step === 1){ if(validateDetails()) goto(2); return; }
+  if(step === 2){ if(lines().length) goto(3); return; }
+  if(step === 3){ submit(); }
+});
+$("#p1").addEventListener("input", () => $("#formErr").classList.remove("show"));
+$("#backBtn").addEventListener("click", () => goto(Math.max(1, step-1)));
+$("#editDetails").addEventListener("click", () => goto(1));
+$("#newOrder").addEventListener("click", () => {
+  cart = {};
+  $$("#p1 input[type=text], #p1 input[type=email], #p1 input[type=tel]").forEach(i => i.value = "");
+  $("#terms").checked = false; $("#marketing").checked = false;
+  $("#formErr").classList.remove("show");
+  $$(".field").forEach(f => f.classList.remove("invalid"));
+  renderWines();
+  goto(1);
+});
+
+/* =====================  DEMARRAGE  ===================== */
+$("#eventName").textContent = RV_CONFIG.EVENT_NAME;
+loadSettings();
+loadWines();
+refreshOfflineBar();
+flushQueue();
+})();
+</script>
+</body>
+</html>
